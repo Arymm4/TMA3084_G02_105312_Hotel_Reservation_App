@@ -34,38 +34,115 @@ class _RoomListPageState extends State<RoomListPage> {
         title: const Text('Choose Your Room'),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Check-in ${widget.checkIn}'),
-
-            Text('${widget.guests} guests'),
-
-            const SizedBox(height: 16),
-
-            ExpansionPanelList(
-              expansionCallback: (index, isExpanded) {
-                setState(() {
-                  _rooms[index].isExpanded = isExpanded;
-                });
-              },
-              children: _rooms.map((room) {
-                return ExpansionPanel(
-                  canTapOnHeader: true,
-                  isExpanded: room.isExpanded,
-                  headerBuilder: (context, isExpanded) {
-                    return ListTile(
-                      leading: Icon(room.icon),
-                      title: Text(room.name),
-                    );
-                  },
-                  body: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(room.description),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF4DEE6),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                children: [
+                  const Text(
+                    'Your Stay Details',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFA64D68),
+                    ),
                   ),
-                );
-              }).toList(),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.calendar_month,
+                        color: Color(0xFFA64D68),
+                      ),
+                      const SizedBox(width: 10),
+                      Text('Check-in ${widget.checkIn}'),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.people,
+                        color: Color(0xFFA64D68),
+                      ),
+                      const SizedBox(width: 10),
+                      Text('${widget.guests} guests'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            const Text(
+              'Available Rooms',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            Card(
+              elevation: 3,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: ExpansionPanelList(
+                elevation: 0,
+                animationDuration:
+                    const Duration(milliseconds: 400),
+                expansionCallback: (index, isExpanded) {
+                  setState(() {
+                    _rooms[index].isExpanded = isExpanded;
+                  });
+                },
+                children: _rooms.map((room) {
+                  return ExpansionPanel(
+                    canTapOnHeader: true,
+                    isExpanded: room.isExpanded,
+                    backgroundColor: room.isExpanded
+                        ? const Color(0xFFFBE8EF)
+                        : Colors.white,
+                    headerBuilder: (context, isExpanded) {
+                      return ListTile(
+                        contentPadding: const EdgeInsets.all(14),
+                        leading: CircleAvatar(
+                          backgroundColor: const Color(0xFFF4DEE6),
+                          child: Icon(
+                            room.icon,
+                            color: const Color(0xFFA64D68),
+                          ),
+                        ),
+                        title: Text(
+                          room.name,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                          ),
+                        ),
+                      );
+                    },
+                    body: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Text(
+                        room.description,
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
             ),
           ],
         ),
