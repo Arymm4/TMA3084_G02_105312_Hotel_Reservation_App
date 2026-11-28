@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import 'room_type.dart';
 
 class RoomListPage extends StatefulWidget {
@@ -30,9 +30,7 @@ class _RoomListPageState extends State<RoomListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Choose Your Room'),
-      ),
+      appBar: AppBar(title: const Text('Choose Your Room')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -68,10 +66,7 @@ class _RoomListPageState extends State<RoomListPage> {
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      const Icon(
-                        Icons.people,
-                        color: Color(0xFFA64D68),
-                      ),
+                      const Icon(Icons.people, color: Color(0xFFA64D68)),
                       const SizedBox(width: 10),
                       Text('${widget.guests} guests'),
                     ],
@@ -84,10 +79,7 @@ class _RoomListPageState extends State<RoomListPage> {
 
             const Text(
               'Available Rooms',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 12),
@@ -100,8 +92,7 @@ class _RoomListPageState extends State<RoomListPage> {
               ),
               child: ExpansionPanelList(
                 elevation: 0,
-                animationDuration:
-                    const Duration(milliseconds: 400),
+                animationDuration: const Duration(milliseconds: 400),
                 expansionCallback: (index, isExpanded) {
                   setState(() {
                     _rooms[index].isExpanded = isExpanded;
