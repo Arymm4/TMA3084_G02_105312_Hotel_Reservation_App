@@ -1,3 +1,7 @@
+# Sakura Hotel Reservation App
+
+[![CI](https://github.com/Arymm4/TMA3084_G02_105312_Hotel_Reservation_App/actions/workflows/ci.yml/badge.svg)](https://github.com/Arymm4/TMA3084_G02_105312_Hotel_Reservation_App/actions/workflows/ci.yml)
+
 # hotel_reservation_app
 
 A new Flutter project.
