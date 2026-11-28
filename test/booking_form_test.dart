@@ -1,96 +1,167 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hotel_reservation_app/booking_form_page.dart';
-
-Future<void> pumpForm(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(800, 2400);
-  tester.view.devicePixelRatio = 1.0;
-
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
-
-  await tester.pumpWidget(const MaterialApp(home: BookingFormPage()));
-
-  await tester.pumpAndSettle();
-}
-
-Finder field(String label) {
-  return find.widgetWithText(TextFormField, label);
-}
+import 'package:hotel_reservation_app/room_list_page.dart';
+import 'package:hotel_reservation_app/validators.dart';
 
 void main() {
-  testWidgets('AC1: empty form displays four errors', (tester) async {
-    await pumpForm(tester);
+  // Set up the booking form before each test.
+  Future<void> loadBookingForm(WidgetTester tester) async {
+    await tester.pumpWidget(const MaterialApp(home: BookingFormPage()));
 
-    await tester.tap(find.text('Reserve'));
     await tester.pumpAndSettle();
+  }
 
-    expect(find.text('Please enter your name'), findsOneWidget);
+  // Find the guest name field.
+  final nameField = find.widgetWithText(TextFormField, 'Guest name');
 
-    expect(find.text('Please enter your phone number'), findsOneWidget);
+  // Find the phone number field.
+  final phoneField = find.widgetWithText(TextFormField, 'Phone number');
 
-    expect(find.text('Choose a check-in date'), findsOneWidget);
+  final reserveButton = find.widgetWithText(FilledButton, 'Reserve');
 
-    expect(find.text('Please accept the hotel policy'), findsOneWidget);
+  // Scroll to the Reserve button and submit the form.
+  Future<void> submitForm(WidgetTester tester) async {
+    await tester.ensureVisible(reserveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(reserveButton);
+    await tester.pumpAndSettle();
+  }
+
+  // AC1: Empty booking form validation.
+  testWidgets('AC1: Submitting an empty form displays all required errors', (
+    WidgetTester tester,
+  ) async {
+    await loadBookingForm(tester);
+
+    await submitForm(tester);
+
+    final nameError = validateName('');
+    final phoneError = validatePhone('');
+    final dateError = validateCheckIn(null);
+    final policyError = validateAgreement(false);
+
+    expect(nameError, isNotNull);
+    expect(phoneError, isNotNull);
+    expect(dateError, isNotNull);
+    expect(policyError, isNotNull);
+
+    expect(find.text(nameError!), findsOneWidget);
+    expect(find.text(phoneError!), findsOneWidget);
+    expect(find.text(dateError!), findsOneWidget);
+    expect(find.text(policyError!), findsOneWidget);
+
+    expect(find.byType(RoomListPage), findsNothing);
   });
 
-  testWidgets('AC2: phone number below 10 digits is rejected', (tester) async {
-    await pumpForm(tester);
+  // AC2: Invalid phone number validation.
+  testWidgets('AC2: Phone number with fewer than 10 digits displays error', (
+    WidgetTester tester,
+  ) async {
+    await loadBookingForm(tester);
 
-    await tester.enterText(field('Phone number'), '12345');
-
-    await tester.tap(find.text('Reserve'));
+    await tester.ensureVisible(phoneField);
+    await tester.enterText(phoneField, '123456789');
     await tester.pumpAndSettle();
+
+    await submitForm(tester);
 
     expect(find.text('Use 10 or 11 digits, numbers only'), findsOneWidget);
+
+    expect(find.byType(RoomListPage), findsNothing);
   });
 
-  testWidgets('AC3: name below 3 characters is rejected', (tester) async {
-    await pumpForm(tester);
+  // AC3: Invalid guest name validation.
+  testWidgets('AC3: Guest name with fewer than 3 characters displays error', (
+    WidgetTester tester,
+  ) async {
+    await loadBookingForm(tester);
 
-    await tester.enterText(field('Guest name'), 'Al');
-
-    await tester.tap(find.text('Reserve'));
+    await tester.ensureVisible(nameField);
+    await tester.enterText(nameField, 'Al');
     await tester.pumpAndSettle();
+
+    await submitForm(tester);
 
     expect(find.text('Name must have at least 3 characters'), findsOneWidget);
+
+    expect(find.byType(RoomListPage), findsNothing);
   });
 
-  testWidgets('AC4: valid booking opens Choose Your Room', (tester) async {
-    await pumpForm(tester);
+  // AC4: Successful booking with valid details.
+  testWidgets('AC4: Valid booking details open Choose Your Room screen', (
+    WidgetTester tester,
+  ) async {
+    await loadBookingForm(tester);
 
-    await tester.enterText(field('Guest name'), 'Ali Hassan');
-
-    await tester.enterText(field('Phone number'), '0123456789');
-
-    await tester.tap(find.text('Choose check-in date'));
-
+    // Enter a valid guest name.
+    await tester.ensureVisible(nameField);
+    await tester.enterText(nameField, 'Alice Tan');
     await tester.pumpAndSettle();
 
+    // Enter a valid phone number.
+    await tester.ensureVisible(phoneField);
+    await tester.enterText(phoneField, '0123456789');
+    await tester.pumpAndSettle();
+
+    // Open the check-in date picker.
+    final dateButton = find.text('Choose check-in date');
+
+    await tester.ensureVisible(dateButton);
+    await tester.tap(dateButton);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+
+    // Confirm the initially selected date (today).
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(CheckboxListTile));
+    expect(find.byType(DatePickerDialog), findsNothing);
+    expect(find.text('Choose check-in date'), findsNothing);
+
+    // Accept the hotel policy.
+    final policyCheckbox = find.widgetWithText(
+      CheckboxListTile,
+      'I accept the hotel policy',
+    );
+
+    await tester.ensureVisible(policyCheckbox);
+    await tester.tap(policyCheckbox);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Reserve'));
-    await tester.pumpAndSettle();
+    expect(tester.widget<CheckboxListTile>(policyCheckbox).value, isTrue);
 
+    // Submit the completed booking form.
+    await submitForm(tester);
+
+    // Verify successful navigation.
+    expect(find.byType(RoomListPage), findsOneWidget);
     expect(find.text('Choose Your Room'), findsOneWidget);
   });
 
-  testWidgets('AC5: valid name removes the name error', (tester) async {
-    await pumpForm(tester);
+  // AC5: Name error disappears after correcting the input.
+  testWidgets('AC5: Entering a valid guest name removes the name error', (
+    WidgetTester tester,
+  ) async {
+    await loadBookingForm(tester);
 
-    await tester.tap(find.text('Reserve'));
+    // Enter an invalid guest name.
+    await tester.ensureVisible(nameField);
+    await tester.enterText(nameField, 'Al');
     await tester.pumpAndSettle();
 
-    expect(find.text('Please enter your name'), findsOneWidget);
+    await submitForm(tester);
 
-    await tester.enterText(field('Guest name'), 'Ali Hassan');
+    // Verify that the validation error appears.
+    expect(find.text('Name must have at least 3 characters'), findsOneWidget);
 
+    // Correct the guest name.
+    await tester.ensureVisible(nameField);
+    await tester.enterText(nameField, 'Alice Tan');
     await tester.pumpAndSettle();
 
-    expect(find.text('Please enter your name'), findsNothing);
+    // Verify that the error disappears automatically.
+    expect(find.text('Name must have at least 3 characters'), findsNothing);
   });
 }
